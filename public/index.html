@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord Games Bot — 102 Mini-Jeux</title>
+  <meta name="description" content="Bot Discord de 102 mini-jeux interactifs : Morpion, Puissance 4, Yam's, Blackjack, Mastermind, Pendu, Quiz et plus." />
+  <style>
+    :root {
+      --bg-server: #1e1f22;
+      --bg-sidebar: #2b2d31;
+      --bg-chat: #313338;
+      --bg-input: #383a40;
+      --bg-embed: #2b2d31;
+      --bg-hover: #35373c;
+      --text-normal: #dbdee1;
+      --text-muted: #949ba4;
+      --text-bright: #ffffff;
+      --blurple: #5865f2;
+      --blurple-hover: #4752c4;
+      --green: #23a559;
+      --red: #da373c;
+      --border: #3f4147;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-chat);
+      color: var(--text-normal);
+      font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--bg-server);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--bg-server);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .badge {
+      background: var(--blurple);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .quick-cmds {
+      padding: 10px 12px;
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--bg-server);
+    }
+    .cmd-btn {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-normal);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cmd-btn:hover { background: var(--blurple); color: #fff; border-color: var(--blurple); }
+    .search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--bg-server);
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-server);
+      border: 1px solid var(--border);
+      color: var(--text-normal);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--blurple); }
+    .catalog {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .cat-group { margin-bottom: 12px; }
+    .cat-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .game-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text-normal);
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .game-item:hover { background: var(--bg-hover); color: var(--text-bright); }
+    .game-item small { color: var(--text-muted); font-size: 11px; }
+
+    /* Chat Area */
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .chat-header {
+      height: 52px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--bg-server);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .channel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .channel-hash { color: var(--text-muted); font-size: 20px; }
+    .active-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-normal);
+    }
+    .active-pill.visible { display: flex; }
+    .stop-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      display: flex;
+      gap: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .msg:hover { background: rgba(255, 255, 255, 0.02); }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .avatar.bot { background: var(--blurple); color: #fff; }
+    .avatar.user { background: var(--green); color: #fff; }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .author-name { font-weight: 600; color: var(--text-bright); }
+    .bot-tag {
+      background: var(--blurple);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .msg-time { font-size: 11px; color: var(--text-muted); }
+    .msg-text { white-space: pre-wrap; word-break: break-word; }
+    .msg-text code {
+      background: #1e1f22;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    .msg-text pre {
+      background: #1e1f22;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin: 6px 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .slash-link {
+      background: rgba(88, 101, 242, 0.25);
+      color: #c9cdfb;
+      border: none;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slash-link:hover { background: var(--blurple); color: #fff; }
+    .embed {
+      margin-top: 4px;
+      background: var(--bg-embed);
+      border-left: 4px solid var(--blurple);
+      border-radius: 4px;
+      padding: 12px 14px;
+      max-width: 680px;
+    }
+    .embed-title { font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+    .embed-desc { font-size: 14px; margin-bottom: 8px; white-space: pre-wrap; }
+    .embed-fields { display: flex; flex-direction: column; gap: 8px; }
+    .embed-field-name { font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 2px; }
+    .embed-field-val { font-size: 13px; white-space: pre-wrap; color: var(--text-normal); }
+    .embed-footer { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+    .reactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .react-btn {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-normal);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .react-btn.active {
+      border-color: var(--blurple);
+      background: rgba(88, 101, 242, 0.2);
+    }
+    .react-btn:hover { background: var(--bg-hover); }
+
+    /* Input Bar */
+    .composer-wrap {
+      padding: 0 20px 18px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 6px 10px;
+      align-items: center;
+    }
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-bright);
+      font-size: 15px;
+      outline: none;
+      padding: 6px 4px;
+    }
+    .send-btn {
+      background: var(--blurple);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .send-btn:hover { background: var(--blurple-hover); }
+    .autocomplete {
+      position: absolute;
+      bottom: 66px;
+      left: 20px;
+      right: 20px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--bg-server);
+      border-radius: 8px;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .autocomplete.open { display: block; }
+    .ac-item {
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .ac-item:hover { background: var(--bg-hover); }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>🎮 Games Bot</span>
+        <span class="badge" id="game-count">102 jeux</span>
+      </div>
+      <div class="quick-cmds">
+        <button class="cmd-btn" onclick="sendCmd('/help')">/help</button>
+        <button class="cmd-btn" onclick="sendCmd('/games')">/games</button>
+        <button class="cmd-btn" onclick="sendCmd('!play tictactoe')">!tictactoe</button>
+      </div>
+      <div class="search-box">
+        <input id="search" type="text" placeholder="Rechercher un jeu..." oninput="filterGames()" />
+      </div>
+      <div class="catalog" id="catalog"></div>
+    </aside>
+
+    <main class="chat-pane">
+      <header class="chat-header">
+        <div class="channel-title">
+          <span class="channel-hash">#</span>
+          <span>salon-jeux</span>
+        </div>
+        <div class="active-pill" id="active-pill">
+          <span id="active-game-label">Partie en cours</span>
+          <button class="stop-btn" onclick="stopGame()">Arrêter</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="composer-wrap">
+        <div class="autocomplete" id="autocomplete"></div>
+        <form class="composer" onsubmit="handleSubmit(event)">
+          <input
+            id="chat-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Envoyer un message ou /play <jeu>..."
+            oninput="updateAutocomplete()"
+          />
+          <button class="send-btn" type="submit">Envoyer</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sessionId = localStorage.getItem("dgb_session") || (() => {
+      const id = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("dgb_session", id);
+      return id;
+    })();
+
+    let allGames = [];
+    let messagesById = new Map();
+
+    async function loadGames() {
+      const res = await fetch("/api/games");
+      const data = await res.json();
+      allGames = data.games || [];
+      document.getElementById("game-count").textContent = `${data.total} jeux`;
+      renderCatalog(allGames);
+    }
+
+    function renderCatalog(list) {
+      const byCat = new Map();
+      for (const g of list) {
+        if (!byCat.has(g.category)) byCat.set(g.category, []);
+        byCat.get(g.category).push(g);
+      }
+      const el = document.getElementById("catalog");
+      el.innerHTML = "";
+      for (const [cat, items] of [...byCat.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+        const group = document.createElement("div");
+        group.className = "cat-group";
+        group.innerHTML = `<div class="cat-title"><span>${escapeHtml(cat)}</span><span>${items.length}</span></div>`;
+        for (const g of items) {
+          const btn = document.createElement("button");
+          btn.className = "game-item";
+          btn.title = g.description;
+          btn.innerHTML = `<span>${escapeHtml(g.title)}</span><small>${escapeHtml(g.duration)}</small>`;
+          btn.onclick = () => sendCmd("/play " + g.name);
+          group.appendChild(btn);
+        }
+        el.appendChild(group);
+      }
+    }
+
+    function filterGames() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      if (!q) return renderCatalog(allGames);
+      renderCatalog(
+        allGames.filter(
+          (g) =>
+            g.name.toLowerCase().includes(q) ||
+            g.title.toLowerCase().includes(q) ||
+            g.category.toLowerCase().includes(q)
+        )
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatMarkdown(raw) {
+      let text = escapeHtml(raw || "");
+      // Code blocks ```...```
+      text = text.replace(/```(?:\w*\n)?([\s\S]*?)```/g, (_, code) => `<pre>${code.trimEnd()}</pre>`);
+      // Slash mentions </cmd:id>
+      text = text.replace(/&lt;\/([a-z0-9_]+)(?: ([^:&]+))?:(\d+)&gt;/gi, (_, name, sub) => {
+        const cmd = "/" + name + (sub ? " " + sub : "");
+        const clickCmd = name === "play" ? "/play " : "/" + name;
+        return `<button type="button" class="slash-link" onclick="insertOrRun('${name}','${clickCmd}')">${escapeHtml(cmd)}</button>`;
+      });
+      // Inline code
+      text = text.replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`);
+      // Bold
+      text = text.replace(/\*\*([^*]+)\*\*/g, (_, b) => `<strong>${b}</strong>`);
+      // Italic
+      text = text.replace(/\*([^*]+)\*/g, (_, i) => `<em>${i}</em>`);
+      return text;
+    }
+
+    function insertOrRun(name, cmd) {
+      if (name === "play") {
+        const input = document.getElementById("chat-input");
+        input.value = "/play ";
+        input.focus();
+        updateAutocomplete();
+      } else {
+        sendCmd(cmd);
+      }
+    }
+
+    function renderMessageNode(msg) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg";
+      wrap.dataset.id = msg.id;
+
+      const isBot = msg.author === "bot";
+      const time = new Date(msg.timestamp).toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      let bodyHtml = "";
+      if (msg.content) {
+        bodyHtml += `<div class="msg-text">${formatMarkdown(msg.content)}</div>`;
+      }
+      if (msg.embed) {
+        const color = msg.embed.color || "#5865F2";
+        const fieldsHtml = (msg.embed.fields || [])
+          .map(
+            (f) =>
+              `<div><div class="embed-field-name">${formatMarkdown(f.name)}</div>` +
+              `<div class="embed-field-val">${formatMarkdown(f.value)}</div></div>`
+          )
+          .join("");
+        bodyHtml += `
+          <div class="embed" style="border-left-color: ${escapeHtml(color)}">
+            ${msg.embed.title ? `<div class="embed-title">${formatMarkdown(msg.embed.title)}</div>` : ""}
+            ${msg.embed.description ? `<div class="embed-desc">${formatMarkdown(msg.embed.description)}</div>` : ""}
+            ${fieldsHtml ? `<div class="embed-fields">${fieldsHtml}</div>` : ""}
+            ${msg.embed.footer ? `<div class="embed-footer">${escapeHtml(msg.embed.footer)}</div>` : ""}
+          </div>
+        `;
+      }
+      if (msg.reactions && msg.reactions.length > 0) {
+        bodyHtml += `<div class="reactions">${msg.reactions
+          .map(
+            (r) =>
+              `<button class="react-btn ${msg.waitingForReaction ? "active" : ""}" onclick="sendReact('${msg.id}', '${r}')">${r}</button>`
+          )
+          .join("")}</div>`;
+      }
+
+      wrap.innerHTML = `
+        <div class="avatar ${isBot ? "bot" : "user"}">${isBot ? "🤖" : "👤"}</div>
+        <div class="msg-body">
+          <div class="msg-meta">
+            <span class="author-name">${escapeHtml(msg.authorName)}</span>
+            ${isBot ? `<span class="bot-tag">BOT</span>` : ""}
+            <span class="msg-time">${time}</span>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+      return wrap;
+    }
+
+    function appendOrUpdateMessage(msg) {
+      messagesById.set(msg.id, msg);
+      const container = document.getElementById("messages");
+      const existing = container.querySelector(`[data-id="${msg.id}"]`);
+      const node = renderMessageNode(msg);
+      if (existing) {
+        existing.replaceWith(node);
+      } else {
+        container.appendChild(node);
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function updateState(state) {
+      const pill = document.getElementById("active-pill");
+      const label = document.getElementById("active-game-label");
+      if (state.activeGame) {
+        pill.classList.add("visible");
+        label.textContent = `En jeu : ${state.activeGame}`;
+      } else {
+        pill.classList.remove("visible");
+      }
+    }
+
+    async function sendCmd(text) {
+      await fetch("/api/command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, text }),
+      });
+    }
+
+    async function sendReact(messageId, emoji) {
+      await fetch("/api/react", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, messageId, emoji }),
+      });
+    }
+
+    async function stopGame() {
+      await fetch("/api/stop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      document.getElementById("autocomplete").classList.remove("open");
+      sendCmd(val);
+    }
+
+    function updateAutocomplete() {
+      const input = document.getElementById("chat-input");
+      const ac = document.getElementById("autocomplete");
+      const val = input.value;
+      if (val.startsWith("/play ")) {
+        const q = val.slice(6).toLowerCase().trim();
+        const matches = allGames
+          .filter((g) => g.name.includes(q) || g.title.toLowerCase().includes(q))
+          .slice(0, 10);
+        if (matches.length === 0) {
+          ac.classList.remove("open");
+          return;
+        }
+        ac.innerHTML = matches
+          .map(
+            (g) =>
+              `<div class="ac-item" onclick="pickAc('/play ${g.name}')"><span><strong>/play ${escapeHtml(g.name)}</strong> — ${escapeHtml(g.title)}</span><small>${escapeHtml(g.category)}</small></div>`
+          )
+          .join("");
+        ac.classList.add("open");
+      } else if (val === "/") {
+        ac.innerHTML = `
+          <div class="ac-item" onclick="pickAc('/help')"><span><strong>/help</strong> — Aide avec commandes cliquables</span></div>
+          <div class="ac-item" onclick="pickAc('/games')"><span><strong>/games</strong> — Catalogue complet des 102 jeux</span></div>
+          <div class="ac-item" onclick="fillAc('/play ')"><span><strong>/play &lt;jeu&gt;</strong> — Lancer un mini-jeu</span></div>
+          <div class="ac-item" onclick="pickAc('/stop')"><span><strong>/stop</strong> — Arrêter la partie en cours</span></div>
+        `;
+        ac.classList.add("open");
+      } else {
+        ac.classList.remove("open");
+      }
+    }
+
+    function pickAc(cmd) {
+      document.getElementById("chat-input").value = "";
+      document.getElementById("autocomplete").classList.remove("open");
+      sendCmd(cmd);
+    }
+
+    function fillAc(cmd) {
+      const input = document.getElementById("chat-input");
+      input.value = cmd;
+      input.focus();
+      updateAutocomplete();
+    }
+
+    function connectStream() {
+      const es = new EventSource(`/api/stream/${encodeURIComponent(sessionId)}`);
+      es.addEventListener("init", (e) => {
+        const data = JSON.parse(e.data);
+        document.getElementById("messages").innerHTML = "";
+        messagesById.clear();
+        for (const m of data.messages || []) appendOrUpdateMessage(m);
+        updateState(data);
+      });
+      es.addEventListener("message", (e) => appendOrUpdateMessage(JSON.parse(e.data)));
+      es.addEventListener("messageUpdate", (e) => appendOrUpdateMessage(JSON.parse(e.data)));
+      es.addEventListener("messageDelete", (e) => {
+        const { id } = JSON.parse(e.data);
+        const node = document.querySelector(`[data-id="${id}"]`);
+        if (node) node.remove();
+      });
+      es.addEventListener("state", (e) => updateState(JSON.parse(e.data)));
+    }
+
+    loadGames();
+    connectStream();
+  </script>
+</body>
+</html>

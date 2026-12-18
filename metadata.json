@@ -1,0 +1,5 @@
+{
+  "name": "Discord Games Bot",
+  "description": "Bot Discord interactif avec 102 mini-jeux (plateau, dés, cartes, mots, quiz, réflexe et fête).",
+  "requestFramePermissions": []
+}
