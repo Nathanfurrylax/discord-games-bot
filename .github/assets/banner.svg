@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" viewBox="0 0 1100 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5865F2"/>
+      <stop offset="50%" stop-color="#9B59B6"/>
+      <stop offset="100%" stop-color="#EB459E"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#FFD6EC"/>
+    </linearGradient>
+    <style>
+      @keyframes float { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-16px);} }
+      @keyframes shine { 0%,100%{ opacity:.2;} 50%{ opacity:.6;} }
+      @keyframes pop  { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.12);} }
+      @keyframes slide { 0%{ opacity:0; transform: translateX(-30px);} 100%{ opacity:1; transform: translateX(0);} }
+      .f1{ animation: float 5s ease-in-out infinite; }
+      .f2{ animation: float 6s ease-in-out infinite; animation-delay:1s; }
+      .sh{ animation: shine 4s ease-in-out infinite; }
+      .pop{ animation: pop 2.6s ease-in-out infinite; }
+      .slide{ animation: slide 1s ease-out both; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="300" rx="26" fill="url(#bg)"/>
+  <circle class="sh f1" cx="980" cy="60" r="170" fill="#fff" opacity="0.18"/>
+  <circle class="sh f2" cx="80" cy="270" r="150" fill="#fff" opacity="0.14"/>
+
+  <!-- Dés animés -->
+  <g class="pop">
+    <g transform="translate(180,110)">
+      <rect width="70" height="70" rx="14" fill="#fff"/>
+      <circle cx="26" cy="26" r="7" fill="#5865F2"/>
+      <circle cx="44" cy="44" r="7" fill="#5865F2"/>
+      <circle cx="26" cy="44" r="7" fill="#5865F2" opacity=".25"/>
+      <circle cx="44" cy="26" r="7" fill="#5865F2" opacity=".25"/>
+    </g>
+    <g transform="translate(270,130)">
+      <rect width="70" height="70" rx="14" fill="#fff3b0"/>
+      <circle cx="36" cy="36" r="7" fill="#9B59B6"/>
+      <circle cx="26" cy="26" r="7" fill="#9B59B6" opacity=".3"/>
+      <circle cx="46" cy="46" r="7" fill="#9B59B6" opacity=".3"/>
+    </g>
+  </g>
+
+  <text class="slide" x="520" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+        font-size="52" font-weight="800" fill="url(#txt)">Discord Games Bot</text>
+
+  <text class="slide" x="520" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+        font-size="24" fill="#fff" opacity="0.95">102 mini-jeux jouables dans votre salon</text>
+
+  <g class="pop" transform="translate(470,205)">
+    <circle cx="0" cy="0" r="8" fill="#fff"/>
+    <circle cx="28" cy="0" r="8" fill="#fff" style="animation: pop 2.6s ease-in-out .3s infinite;"/>
+    <circle cx="56" cy="0" r="8" fill="#fff" style="animation: pop 2.6s ease-in-out .6s infinite;"/>
+  </g>
+
+  <text x="520" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+        font-size="16" fill="#fff" opacity="0.85">
+    Morpion · Mastermind · Yams · Pendu · Blackjack · Quiz · Simon · et bien plus</text>
+</svg>
