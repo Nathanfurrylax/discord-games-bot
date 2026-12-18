@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="250" viewBox="0 0 1100 250">
+  <defs>
+    <linearGradient id="card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1f2e"/>
+      <stop offset="100%" stop-color="#2b2d42"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5865F2"/>
+      <stop offset="50%" stop-color="#EB459E"/>
+      <stop offset="100%" stop-color="#43B581"/>
+    </linearGradient>
+    <style>
+      @keyframes lift { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-8px);} }
+      @keyframes glow { 0%,100%{ opacity:.4;} 50%{ opacity:.9;} }
+      @keyframes spin { 0%{ transform: rotate(0);} 100%{ transform: rotate(360deg);} }
+      .lift{ animation: lift 3s ease-in-out infinite; }
+      .glow{ animation: glow 3.4s ease-in-out infinite; }
+      .spin- { animation: spin 8s linear infinite; transform-origin:center; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="250" rx="24" fill="url(#card)"/>
+  <rect class="glow" x="24" y="22" width="1052" height="6" rx="3" fill="url(#line)"/>
+
+  <text x="550" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+        font-size="30" font-weight="700" fill="#fff">⚡ Jeux vedettes</text>
+
+  <!-- Carte 1 : Morpion -->
+  <g class="lift">
+    <rect x="60" y="100" width="300" height="120" rx="16" fill="#2b2d42"/>
+    <text x="210" y="140" text-anchor="middle" font-size="34">✖️⭕</text>
+    <text x="210" y="175" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Morpion</text>
+    <text x="210" y="198" text-anchor="middle" font-size="13" fill="#aab">Contre le bot</text>
+  </g>
+
+  <!-- Carte 2 : Mastermind -->
+  <g class="lift" style="animation-delay:.4s">
+    <rect x="400" y="100" width="300" height="120" rx="16" fill="#2b2d42"/>
+    <text x="550" y="140" text-anchor="middle" font-size="34">🧠🎨</text>
+    <text x="550" y="175" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Mastermind</text>
+    <text x="550" y="198" text-anchor="middle" font-size="13" fill="#aab">4 couleurs à trouver</text>
+  </g>
+
+  <!-- Carte 3 : Yams -->
+  <g class="lift" style="animation-delay:.8s">
+    <rect x="740" y="100" width="300" height="120" rx="16" fill="#2b2d42"/>
+    <text x="890" y="140" text-anchor="middle" font-size="34" class="spin-">🎲</text>
+    <text x="890" y="175" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Yams</text>
+    <text x="890" y="198" text-anchor="middle" font-size="13" fill="#aab">Yahtzee contre le bot</text>
+  </g>
+</svg>
