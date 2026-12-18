@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import discord
 from discord import app_commands
@@ -17,11 +17,36 @@ class GamesBot(commands.Bot):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._game_cache: dict = {}
+        # Mapping nom_commande -> ID de commande (pour les références cliquables)
+        self._slash_ids: Dict[str, str] = {}
 
     async def setup_hook(self) -> None:
         await self.add_cog(GamesCog(self))
         # Synchronisation des commandes slash (si GUILD_ID défini en .env)
         await self.tree.sync()
+        # Récupérer les IDs pour rendre les commandes cliquables
+        await self._refresh_slash_ids()
+
+    async def _refresh_slash_ids(self) -> None:
+        """Charge les IDs des commandes slash pour les mentions cliquables (</cmd:id>)."""
+        try:
+            cmds = await self.tree.fetch_commands()
+            self._slash_ids = {cmd.name: str(cmd.id) for cmd in cmds}
+        except Exception:
+            # Si la récupération échoue, on garde un mapping vide ;
+            # le fallback affichera ` /commande` en texte simple.
+            self._slash_ids = {}
+
+    def slash_mention(self, name: str, sub: Optional[str] = None) -> str:
+        """Renvoie une commande slash cliquable (bleue) si son ID est connu.
+
+        Exemple : `</play:123456789>` -> affichée en bleu, cliquable.
+        Si l'ID n'est pas encore connu, renvoie ` /play` en texte simple.
+        """
+        cid = self._slash_ids.get(name)
+        if cid:
+            return f"</{name}{(' ' + sub) if sub else ''}:{cid}>"
+        return f"/{name}{(' ' + sub) if sub else ''}"
 
 
 class GamesCog(commands.Cog, description="🎮 100+ jeux"):
@@ -122,8 +147,72 @@ class GamesCog(commands.Cog, description="🎮 100+ jeux"):
                 embed.add_field(name=f"{cat} ({len(items)})", value=names, inline=False)
             await interaction.response.send_message(embed=embed)
 
+        @app_commands.command(
+            name="help",
+            description="Affiche l'aide du bot avec les commandes cliquables",
+        )
+        async def slash_help(interaction: discord.Interaction):
+            await self._slash_help(interaction)
+
         self.bot.tree.add_command(slash_play)
         self.bot.tree.add_command(slash_games)
+        self.bot.tree.add_command(slash_help)
+
+    async def _slash_help(self, interaction: discord.Interaction):
+        """Embed d'aide avec commandes slash cliquables (bleues)."""
+        # Références cliquables (rendues bleues par Discord)
+        ref_play = self.bot.slash_mention("play", "<jeu>")
+        ref_games = self.bot.slash_mention("games")
+        ref_help = self.bot.slash_mention("help")
+
+        embed = discord.Embed(
+            title="🎮 Aide — Discord Games Bot",
+            description=(
+                f"Bienvenue ! Voici les commandes principales. "
+                "**Cliquez sur une commande en bleu** pour l'insérer dans le chat, "
+                "puis validez avec Entrée."
+            ),
+            color=discord.Color.blurple(),
+        )
+
+        embed.add_field(
+            name="📖 Commandes principales",
+            value=(
+                f"• {ref_games} — liste tous les jeux disponibles\n"
+                f"• {ref_play} — lance un jeu (ex : `{ref_play}`)\n"
+                f"• {ref_help} — réaffiche cette aide"
+            ),
+            inline=False,
+        )
+
+        embed.add_field(
+            name="🎯 Exemples de jeux populaires",
+            value=(
+                f"• {ref_play} avec `tictactoe` (morpion)\n"
+                f"• {ref_play} avec `mastermind`\n"
+                f"• {ref_play} avec `yam` (Yams / Yahtzee)\n"
+                f"• {ref_play} avec `pendu`\n"
+                f"• {ref_play} avec `blackjack`\n"
+                f"• {ref_play} avec `quiz_france`"
+            ),
+            inline=False,
+        )
+
+        # Catégories disponibles
+        by_cat: Dict[str, List[Game]] = {}
+        for g in game_registry.all:
+            by_cat.setdefault(g.category, []).append(g)
+        cats = ", ".join(f"{cat} ({len(items)})" for cat, items in sorted(by_cat.items()))
+        embed.add_field(
+            name="🗂️ Catégories",
+            value=f"{cats}\n\nAstuce : utilisez {ref_games} pour voir tous les jeux.",
+            inline=False,
+        )
+
+        embed.set_footer(
+            text=f"{len(game_registry)} jeux • commandes slash cliquables"
+        )
+        await interaction.response.send_message(embed=embed)
 
     async def _slash_run(self, interaction, game_name: str):
         game = game_registry.get(game_name)
